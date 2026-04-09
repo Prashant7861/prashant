@@ -1,0 +1,654 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Prashant Shiwakoti | Full Stack Engineer</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;700;800;900&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/ScrollTrigger.min.js"></script>
+
+<style>
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+:root {
+  --primary: #00f0ff;
+  --primary-dark: #00a8c8;
+  --secondary: #a8b5ff;
+  --bg: #0a0e27;
+  --text: #f0f1ff;
+  --text-muted: #c4d0ff;
+  --border: rgba(0, 240, 255, 0.15);
+}
+
+html { scroll-behavior: smooth; }
+
+body {
+  font-family: 'Outfit', sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  overflow-x: hidden;
+  line-height: 1.6;
+}
+
+/* CANVAS - HERO ONLY */
+#hero-canvas {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100vh;
+  z-index: 1;
+  display: block;
+}
+
+/* MAIN CONTENT */
+.content {
+  position: relative;
+  z-index: 20;
+  background: var(--bg);
+  width: 100%;
+}
+
+/* NAV */
+nav {
+  position: fixed;
+  width: 100%;
+  top: 0;
+  padding: 20px 8%;
+  backdrop-filter: blur(20px);
+  background: rgba(10, 14, 39, 0.95);
+  border-bottom: 1px solid var(--border);
+  z-index: 100;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+nav > div:first-child { font-size: 1.2rem; color: var(--primary); }
+nav > div:last-child { color: var(--secondary); font-size: 0.85rem; }
+
+/* HERO */
+.hero {
+  position: relative;
+  height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 8%;
+  gap: 60px;
+  z-index: 15;
+}
+
+.hero::after {
+  content: '';
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  height: 300px;
+  background: linear-gradient(180deg, transparent, rgba(10, 14, 39, 0.95));
+  pointer-events: none;
+  z-index: 10;
+}
+
+.hero-content { max-width: 600px; z-index: 20; }
+.hero-content .role { font-size: 1.1rem; color: var(--primary); font-weight: 600; letter-spacing: 2px; margin-bottom: 15px; }
+.hero-content h1 { font-size: clamp(2.5rem, 8vw, 6rem); font-weight: 900; line-height: 1.05; margin-bottom: 25px; }
+.hero-content h1 .gradient { background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; }
+.hero-content p { color: var(--text-muted); max-width: 520px; margin: 20px 0 35px 0; font-size: 1.05rem; line-height: 1.8; }
+
+.cta-group { display: flex; gap: 16px; flex-wrap: wrap; }
+.cta {
+  padding: 15px 32px;
+  border: none;
+  border-radius: 12px;
+  font-weight: 700;
+  font-size: 0.95rem;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  font-family: 'Outfit', sans-serif;
+  letter-spacing: 0.8px;
+  text-transform: uppercase;
+}
+
+.cta-primary {
+  background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+  color: var(--bg);
+  box-shadow: 0 10px 30px rgba(0, 240, 255, 0.3);
+}
+.cta-primary:hover { transform: translateY(-4px); box-shadow: 0 15px 45px rgba(0, 240, 255, 0.45); }
+
+.cta-secondary {
+  background: rgba(0, 240, 255, 0.08);
+  color: var(--primary);
+  border: 2px solid var(--primary);
+}
+.cta-secondary:hover { background: rgba(0, 240, 255, 0.15); transform: translateY(-4px); }
+
+.profile {
+  width: 340px;
+  height: 420px;
+  border-radius: 24px;
+  overflow: hidden;
+  border: 2px solid var(--primary);
+  box-shadow: 0 20px 60px rgba(0, 240, 255, 0.25);
+  flex-shrink: 0;
+  z-index: 20;
+  position: relative;
+  animation: float 3s ease-in-out infinite;
+}
+
+@keyframes float { 0%, 100% { transform: translateY(0px); } 50% { transform: translateY(-15px); } }
+
+.profile-placeholder {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(135deg, rgba(0, 240, 255, 0.15), rgba(168, 181, 255, 0.15));
+  position: relative;
+}
+
+.profile-initials { font-size: 4.5rem; font-weight: 900; color: var(--primary); text-shadow: 0 0 30px rgba(0, 240, 255, 0.5); animation: pulse-glow 3s ease-in-out infinite; }
+@keyframes pulse-glow { 0%, 100% { text-shadow: 0 0 30px rgba(0, 240, 255, 0.5); } 50% { text-shadow: 0 0 50px rgba(0, 240, 255, 0.8); } }
+
+.profile-subtitle { margin-top: 20px; color: var(--secondary); font-weight: 700; text-transform: uppercase; font-size: 1rem; }
+
+.upload-btn {
+  position: absolute;
+  bottom: 15px;
+  right: 15px;
+  width: 50px;
+  height: 50px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+  border: none;
+  color: var(--bg);
+  font-size: 1.5rem;
+  cursor: pointer;
+  z-index: 25;
+  box-shadow: 0 8px 24px rgba(0, 240, 255, 0.3);
+}
+.upload-btn:hover { transform: scale(1.1); box-shadow: 0 12px 32px rgba(0, 240, 255, 0.45); }
+
+#profile-image { display: none; width: 100%; height: 100%; object-fit: cover; }
+
+/* SECTIONS - ALL FULLY VISIBLE */
+section {
+  position: relative;
+  padding: 100px 10%;
+  background: var(--bg);
+  z-index: 20;
+  min-height: auto;
+}
+
+.section-title { font-size: clamp(2rem, 5vw, 3.5rem); font-weight: 900; margin-bottom: 60px; text-align: center; }
+.section-title .grad { background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; }
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+  gap: 32px;
+  margin-top: 30px;
+}
+
+.card {
+  padding: 40px;
+  border-radius: 20px;
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.06), rgba(255, 255, 255, 0.02));
+  border: 1px solid var(--border);
+  backdrop-filter: blur(10px);
+  transition: all 0.4s ease;
+  position: relative;
+  overflow: hidden;
+  cursor: pointer;
+  min-height: 250px;
+  z-index: 21;
+  visibility: visible;
+  opacity: 1;
+}
+
+.card:hover {
+  transform: translateY(-16px) scale(1.02);
+  border-color: var(--primary);
+  background: linear-gradient(135deg, rgba(0, 240, 255, 0.08), rgba(168, 181, 255, 0.05));
+  box-shadow: 0 25px 50px rgba(0, 240, 255, 0.2);
+}
+
+.card h3 { font-size: 1.5rem; font-weight: 800; margin-bottom: 16px; }
+.card .emoji { font-size: 2rem; margin-right: 10px; }
+.card p { color: var(--text-muted); margin-bottom: 24px; font-size: 0.95rem; line-height: 1.7; }
+
+.tags { display: flex; flex-wrap: wrap; gap: 10px; }
+.tag {
+  display: inline-block;
+  padding: 8px 16px;
+  background: rgba(0, 240, 255, 0.12);
+  border: 1px solid rgba(0, 240, 255, 0.4);
+  border-radius: 10px;
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: var(--primary);
+  text-transform: uppercase;
+}
+
+/* STATS */
+.stats-container {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 30px;
+  margin: 60px 0;
+  text-align: center;
+  z-index: 21;
+}
+
+.stat { padding: 40px 30px; background: rgba(0, 240, 255, 0.05); border: 1px solid var(--border); border-radius: 16px; }
+.stat-number { font-size: 3rem; font-weight: 900; color: var(--primary); margin-bottom: 10px; }
+.stat-label { color: var(--secondary); font-weight: 600; text-transform: uppercase; font-size: 0.9rem; }
+
+/* FOOTER */
+footer {
+  padding: 50px 10%;
+  text-align: center;
+  border-top: 1px solid var(--border);
+  color: var(--secondary);
+  background: var(--bg);
+  z-index: 20;
+  position: relative;
+}
+
+.social-links { display: flex; justify-content: center; gap: 20px; margin-top: 20px; flex-wrap: wrap; }
+.social-links a { color: var(--primary); text-decoration: none; font-weight: 600; padding: 8px 16px; border: 1px solid rgba(0, 240, 255, 0.3); border-radius: 8px; }
+.social-links a:hover { border-color: var(--primary); box-shadow: 0 0 20px rgba(0, 240, 255, 0.3); }
+
+/* RESPONSIVE */
+@media (max-width: 768px) {
+  .hero { flex-direction: column; padding: 80px 5% 0 5%; text-align: center; }
+  .profile { width: 280px; height: 350px; }
+  .hero-content h1 { font-size: 2.2rem; }
+  section { padding: 80px 5%; }
+  .cta-group { flex-direction: column; }
+  .cta { width: 100%; }
+}
+
+</style>
+</head>
+
+<body>
+
+<canvas id="hero-canvas"></canvas>
+
+<div class="content">
+  
+  <nav>
+    <div>PRASHANT.sh</div>
+    <div>Helsinki, Finland • Full Stack Engineer • Industrial Automation</div>
+  </nav>
+
+  <header class="hero">
+    <div class="hero-content">
+      <div class="role">Full Stack Engineer & Industrial Automation Specialist</div>
+      <h1><span class="gradient">Bridging Software</span><br>& Industrial Systems</h1>
+      <p>I transform complex industrial operations into intelligent, scalable solutions. With expertise spanning full-stack web development, IoT systems, and ATEX-compliant automation, I've led production systems in high-risk environments and built enterprise platforms used by hundreds of users. Based in Helsinki, ready for your next challenge.</p>
+      <div class="cta-group">
+        <button class="cta cta-primary">View My Work</button>
+        <button class="cta cta-secondary">Contact Me</button>
+      </div>
+    </div>
+    <div class="profile">
+      <img id="profile-image" src="" alt="Prashant Shiwakoti">
+      <div class="profile-placeholder" id="profile-placeholder">
+        <div class="profile-initials">PS</div>
+        <div class="profile-subtitle">Prashant Shiwakoti</div>
+      </div>
+      <input type="file" id="image-upload" accept="image/*" style="display: none;">
+      <button class="upload-btn" id="upload-trigger">📷</button>
+    </div>
+  </header>
+
+  <section>
+    <h2 class="section-title"><span class="grad">Key Achievements & Projects</span></h2>
+    <div class="grid">
+      <div class="card">
+        <h3><span class="emoji">⚙️</span>Automated Cylinder Washing Machine</h3>
+        <p>Designed and implemented a fully automated ATEX-rated cylinder washing system using PLC programming, sensors, and industrial-grade electrical components. Reduced manual labor by 70% and improved safety in explosive environments.</p>
+        <div class="tags">
+          <span class="tag">ATEX Standards</span>
+          <span class="tag">PLC Programming</span>
+          <span class="tag">IoT Sensors</span>
+          <span class="tag">Automation</span>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3><span class="emoji">🏭</span>LPG Plant Operations & Maintenance</h3>
+        <p>Led operations of Kosan, Kosel, and Seraga LPG filling systems. Managed preventive maintenance, firmware upgrades, sensor calibration, and electrical troubleshooting. Maintained 99.2% uptime across critical production systems while ensuring ATEX compliance.</p>
+        <div class="tags">
+          <span class="tag">Industrial Ops</span>
+          <span class="tag">Electrical Systems</span>
+          <span class="tag">Firmware Upgrades</span>
+          <span class="tag">Safety Protocols</span>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3><span class="emoji">💻</span>Enterprise Web Applications</h3>
+        <p>Built scalable full-stack web applications using Laravel, MySQL, and modern frontend technologies. Deployed systems handling HR, inventory management, and real-time data synchronization for enterprise clients.</p>
+        <div class="tags">
+          <span class="tag">Laravel</span>
+          <span class="tag">Full Stack</span>
+          <span class="tag">MySQL</span>
+          <span class="tag">REST API</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="stats-container">
+      <div class="stat">
+        <div class="stat-number">8+</div>
+        <div class="stat-label">Years Industrial Experience</div>
+      </div>
+      <div class="stat">
+        <div class="stat-number">99.2%</div>
+        <div class="stat-label">System Uptime Maintained</div>
+      </div>
+      <div class="stat">
+        <div class="stat-number">4x</div>
+        <div class="stat-label">Award Recipient</div>
+      </div>
+      <div class="stat">
+        <div class="stat-number">15+</div>
+        <div class="stat-label">Tech Skills Mastered</div>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <h2 class="section-title"><span class="grad">Technical Expertise</span></h2>
+    <div class="grid">
+      <div class="card">
+        <h3>💻 Software Development</h3>
+        <p>Full-stack web engineer with deep expertise in backend architecture, database design, and modern frontend technologies.</p>
+        <div class="tags">
+          <span class="tag">Laravel</span>
+          <span class="tag">PHP</span>
+          <span class="tag">JavaScript</span>
+          <span class="tag">HTML/CSS</span>
+          <span class="tag">MySQL</span>
+          <span class="tag">REST APIs</span>
+          <span class="tag">Python</span>
+          <span class="tag">C Programming</span>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>⚡ Industrial & Electrical Systems</h3>
+        <p>Specialized in ATEX-compliant automation, electrical infrastructure, and hazardous area operations with proven reliability.</p>
+        <div class="tags">
+          <span class="tag">ATEX Standards</span>
+          <span class="tag">PLC Programming</span>
+          <span class="tag">Electrical Design</span>
+          <span class="tag">IoT Systems</span>
+          <span class="tag">SCADA</span>
+          <span class="tag">Circuit Design</span>
+          <span class="tag">Hardware Integration</span>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>🎨 Creative & Cloud Tech</h3>
+        <p>Proficient in design, media production, cloud infrastructure, and emerging technologies including AI.</p>
+        <div class="tags">
+          <span class="tag">Cloud Computing</span>
+          <span class="tag">Microsoft Azure</span>
+          <span class="tag">Adobe Premiere Pro</span>
+          <span class="tag">Adobe Photoshop</span>
+          <span class="tag">3D Modeling</span>
+          <span class="tag">Music Production</span>
+          <span class="tag">AI Prompting</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <h2 class="section-title"><span class="grad">Professional Experience</span></h2>
+    <div class="grid">
+      <div class="card">
+        <h3>🏭 Plant Supervisor</h3>
+        <p><strong>Everest Gas Udhyog • July 2024 - August 2025</strong></p>
+        <p style="color: var(--secondary); font-size: 0.85rem; margin-top: 12px; font-weight: 500; line-height: 1.8;">
+          ✓ Operated and maintained Kosan, Kosel, and Seraga LPG filling systems<br>
+          ✓ Performed preventive, corrective, and breakdown maintenance on complex machinery<br>
+          ✓ Conducted firmware upgrades and sensor calibration for system reliability<br>
+          ✓ Worked in ATEX-classified hazardous zones with strict safety compliance<br>
+          ✓ Maintained 99.2% system uptime while ensuring production targets
+        </p>
+      </div>
+
+      <div class="card">
+        <h3>⚡ Electrical Technician</h3>
+        <p><strong>Sahara Gas Industries • April 2021 - June 2024</strong></p>
+        <p style="color: var(--secondary); font-size: 0.85rem; margin-top: 12px; font-weight: 500; line-height: 1.8;">
+          ✓ Designed and implemented automated ATEX-rated cylinder washing machine<br>
+          ✓ Managed all electrical systems including PLC peripherals and control panels<br>
+          ✓ Diagnosed and repaired motherboards, PCBs, and electronic control systems<br>
+          ✓ Implemented preventive maintenance strategies reducing unplanned downtime<br>
+          ✓ Awarded "Most Innovative Employee" (2022, 2023)
+        </p>
+      </div>
+
+      <div class="card">
+        <h3>🏗️ Electrical Supervisor</h3>
+        <p><strong>Naya Nepal Nirman Sewa • August 2017 - May 2021</strong></p>
+        <p style="color: var(--secondary); font-size: 0.85rem; margin-top: 12px; font-weight: 500; line-height: 1.8;">
+          ✓ Supervised all electrical works at construction sites<br>
+          ✓ Oversaw installation of wiring, distribution boards, and protection devices<br>
+          ✓ Coordinated with engineers and contractors for timely project completion<br>
+          ✓ Ensured compliance with national electrical codes and safety standards<br>
+          ✓ Guided electricians and helpers for improved efficiency
+        </p>
+      </div>
+
+      <div class="card">
+        <h3>🎓 Education</h3>
+        <p><strong>Bachelor's in Business Information Technology</strong></p>
+        <p style="color: var(--secondary); font-size: 0.85rem; margin-top: 8px; font-weight: 500;">Laurea University of Applied Sciences, Espoo, Finland</p>
+        <p style="color: var(--secondary); font-size: 0.85rem; margin-top: 12px; font-weight: 500;">
+          <strong>Diploma in Electrical Engineering</strong><br>
+          Birgunj Institute of Technology, Birgunj, Nepal
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <p style="color: var(--primary); font-weight: 700; font-size: 1rem; letter-spacing: 1px;">Let's Build Something Remarkable</p>
+    <p>Currently based in Helsinki, Finland • Open to exciting opportunities in software engineering and industrial automation</p>
+    <div class="social-links">
+      <a href="mailto:prashantshiwakoti963@gmail.com">Email</a>
+      <a href="https://www.linkedin.com/in/prashant-shiwakoti-92495a318/">LinkedIn</a>
+      <a href="#github">GitHub</a>
+    </div>
+    <p style="margin-top: 30px; color: var(--secondary); font-size: 0.85rem;">
+      🏆 Most Innovative Employee (2022, 2023) • Best Employee of the Year (2024)<br>
+      © 2026 Prashant Shiwakoti. Engineered with precision.
+    </p>
+  </footer>
+
+</div>
+
+<script>
+gsap.registerPlugin(ScrollTrigger);
+
+// THREE.JS SETUP
+const canvas = document.getElementById('hero-canvas');
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 1000);
+const renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true });
+
+renderer.setSize(window.innerWidth, window.innerHeight);
+renderer.setPixelRatio(window.devicePixelRatio);
+renderer.setClearColor(0x0a0e27, 0);
+camera.position.z = 5;
+
+// PARTICLES
+const particleCount = 3000;
+const geometry = new THREE.BufferGeometry();
+const positions = new Float32Array(particleCount * 3);
+const colors = new Float32Array(particleCount * 3);
+
+for (let i = 0; i < particleCount * 3; i += 3) {
+  positions[i] = (Math.random() - 0.5) * 15;
+  positions[i + 1] = (Math.random() - 0.5) * 15;
+  positions[i + 2] = (Math.random() - 0.5) * 15;
+
+  const hue = Math.random();
+  colors[i] = Math.sin(hue * Math.PI) * 0.3 + 0.2;
+  colors[i + 1] = Math.cos(hue * Math.PI * 0.5) * 0.4 + 0.7;
+  colors[i + 2] = Math.cos(hue * Math.PI) * 0.2 + 0.8;
+}
+
+geometry.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+geometry.setAttribute('color', new THREE.BufferAttribute(colors, 3));
+
+const material = new THREE.PointsMaterial({ size: 0.05, vertexColors: true, sizeAttenuation: true, opacity: 0.6, transparent: true });
+const particleSystem = new THREE.Points(geometry, material);
+scene.add(particleSystem);
+
+// GEOMETRIES
+const icosaGeometry = new THREE.IcosahedronGeometry(2, 5);
+const icosaMaterial = new THREE.MeshPhongMaterial({ color: 0x00f0ff, emissive: 0x00a8c8, transparent: true, opacity: 0.2 });
+const icosahedron = new THREE.Mesh(icosaGeometry, icosaMaterial);
+icosahedron.position.set(0, 0.5, -3);
+scene.add(icosahedron);
+
+const torusGeometry = new THREE.TorusGeometry(2, 0.6, 16, 100);
+const torusMaterial = new THREE.MeshPhongMaterial({ color: 0xa8b5ff, emissive: 0x6675ff, transparent: true, opacity: 0.15 });
+const torus = new THREE.Mesh(torusGeometry, torusMaterial);
+torus.position.set(-4, -1, -5);
+scene.add(torus);
+
+const octaGeometry = new THREE.OctahedronGeometry(1.5, 4);
+const octaMaterial = new THREE.MeshPhongMaterial({ color: 0x00d9e8, emissive: 0x0099b8, transparent: true, opacity: 0.12 });
+const octahedron = new THREE.Mesh(octaGeometry, octaMaterial);
+octahedron.position.set(4, 1, -4);
+scene.add(octahedron);
+
+// LIGHTS
+const ambientLight = new THREE.AmbientLight(0xffffff, 0.5);
+scene.add(ambientLight);
+const pointLight1 = new THREE.PointLight(0x00f0ff, 1.5, 150);
+pointLight1.position.set(8, 5, 5);
+scene.add(pointLight1);
+
+// ANIMATION
+let time = 0;
+function animate() {
+  requestAnimationFrame(animate);
+  time += 0.016;
+
+  particleSystem.rotation.x += 0.00008;
+  particleSystem.rotation.y += 0.00012;
+
+  icosahedron.rotation.x += 0.0008;
+  icosahedron.rotation.y += 0.0006;
+  icosahedron.position.y += Math.sin(time * 0.01) * 0.002;
+
+  torus.rotation.x += 0.0005;
+  torus.rotation.y += 0.0009;
+  torus.position.y += Math.sin(time * 0.008) * 0.002;
+
+  octahedron.rotation.x -= 0.0007;
+  octahedron.rotation.y += 0.0008;
+  octahedron.position.y += Math.sin(time * 0.012) * 0.002;
+
+  renderer.render(scene, camera);
+}
+animate();
+
+// HANDLE RESIZE
+window.addEventListener('resize', () => {
+  camera.aspect = window.innerWidth / window.innerHeight;
+  camera.updateProjectionMatrix();
+  renderer.setSize(window.innerWidth, window.innerHeight);
+});
+
+// HIDE CANVAS ON SCROLL
+window.addEventListener('scroll', () => {
+  const scrollPosition = window.scrollY;
+  if (scrollPosition > window.innerHeight * 0.7) {
+    canvas.style.opacity = '0';
+    canvas.style.pointerEvents = 'none';
+  } else {
+    canvas.style.opacity = '1';
+    canvas.style.pointerEvents = 'auto';
+  }
+});
+
+// GSAP ANIMATIONS
+gsap.from('.hero-content .role', { y: 30, opacity: 0, duration: 0.8, ease: 'power3.out' });
+gsap.from('.hero-content h1', { y: 60, opacity: 0, duration: 1.2, delay: 0.1, ease: 'power3.out' });
+gsap.from('.hero-content p', { y: 40, opacity: 0, duration: 1, delay: 0.3, ease: 'power3.out' });
+gsap.from('.cta-group', { y: 40, opacity: 0, duration: 1, delay: 0.5, ease: 'power3.out' });
+gsap.from('.profile', { scale: 0.7, opacity: 0, duration: 1.3, delay: 0.2, ease: 'back.out' });
+
+gsap.from('.card', {
+  scrollTrigger: { trigger: '.grid', start: 'top 85%' },
+  y: 60,
+  opacity: 0,
+  stagger: 0.12,
+  duration: 0.8,
+  ease: 'power3.out'
+});
+
+// IMAGE UPLOAD
+const imageUpload = document.getElementById('image-upload');
+const uploadTrigger = document.getElementById('upload-trigger');
+const profileImage = document.getElementById('profile-image');
+const profilePlaceholder = document.getElementById('profile-placeholder');
+
+uploadTrigger.addEventListener('click', (e) => {
+  e.preventDefault();
+  imageUpload.click();
+});
+
+imageUpload.addEventListener('change', (e) => {
+  const file = e.target.files[0];
+  if (file) {
+    const reader = new FileReader();
+    reader.onload = (event) => {
+      const imageData = event.target.result;
+      localStorage.setItem('profileImage', imageData);
+      profileImage.src = imageData;
+      profileImage.style.display = 'block';
+      profilePlaceholder.style.display = 'none';
+    };
+    reader.readAsDataURL(file);
+  }
+});
+
+window.addEventListener('DOMContentLoaded', () => {
+  const savedImage = localStorage.getItem('profileImage');
+  if (savedImage) {
+    profileImage.src = savedImage;
+    profileImage.style.display = 'block';
+    profilePlaceholder.style.display = 'none';
+  }
+});
+
+</script>
+
+</body>
+</html>
